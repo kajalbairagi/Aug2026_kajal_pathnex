@@ -1,0 +1,111 @@
+# day04 - more Package. keypair, service
+
+# Ansible - Install Multiple packages
+
+- name: Install packages for pathnex
+  hosts: all
+  become: yes
+
+  tasks:
+   - name: Install tools
+     yum:
+      name:
+       - git
+       - wget
+      state: present
+
+
+# terraform - Create clusterIP service
+
+provider "aws"{
+   region = "ap-south-1"
+}
+
+resource "aws_key_pair" "Pathnexkey"{
+    key_name = "pathnexkey"
+    public_key = "ssh-rsa aaaa..."
+}
+
+resource "aws_instance" "ec2"{
+    ami = "ami-123abdh1234njd"
+    instance_type = "c6i.8xlarge"
+    key_name = aws_key_pair.pathnexkey.key_name
+
+
+tags {
+   Name = "Pathnex-EC2"
+}
+}
+
+
+# Kubernetes - Create clusterIP service
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: pathnex-service
+  
+spec:
+ selector:
+   app: pathnex-app
+ ports:
+   - port: 80
+     targetPort: 80
+
+
+# Parallel builds
+# Jenkins Pipeline - Parallel build & test
+
+pipeline{
+  agent any
+
+  stages{
+    stage('Parallel tasks'){
+      parallel{
+        stage('Build'){
+         steps{
+
+          sh 'mvn clean compile'
+}
+     } 
+
+        stage('Test'){
+          steps{
+
+            sh 'mvn test'
+}
+}
+    }
+   }
+ }
+}
+
+
+# GitLab CI - Parallel jobs
+
+Stages
+ - build-test
+
+maven-build
+  stage: build
+  image: maven:3.8.1-jdk-17
+  script:
+    - git clone 'https://github.com/kajalbairagi/Aug2026_kajal_pathnex/java-app'
+    - cd java-app
+    - mvn clean package
+  parallel: 1
+
+maven-test
+  stage: Test
+  image: maven:3.8.1-jdk-17
+  script:
+    - cd java-app
+    - mvn test
+  parallel: 2
+
+
+
+
+
+
+
