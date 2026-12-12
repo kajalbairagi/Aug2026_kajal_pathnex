@@ -1,0 +1,143 @@
+# day 03 - User, SGs, Env Vars
+
+# Ansible - create User
+
+- name: Create pathnex user
+  hosts: all
+  become: yes
+
+  tasks:
+   - name: Create user pathnex-admin
+     user:
+       name: pathnex-admin
+       shell: /bin/bash
+
+
+# terraform - security group 
+
+provider "aws"{
+  region = "ap-south-1"
+}
+
+resource "aws_security_group" "pathnex-sg"{
+   name = "pathnex-SG"
+   description = "SG for pathnex to access ssh"
+
+   ingress{
+     from_port =22
+     to_port   = 22
+     protocal = "tcp"
+     cidr_blocks = ["0.0.0.0/0"]
+}
+}
+
+resource "aws_instance" "ec2"{
+   ami= "ami-1234absd1234anss"
+   instance_type = "r6i-4xlarge"
+   vpc_security_group_ids = [aws_security_group.Pathnex-sg.id]
+tags {
+  Name = "pathnex-ec2"
+}
+}
+
+
+#Kubernetes - Add environment variables
+
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pathnex-env-pod
+
+spec:
+  conatiners:
+    - name: app
+      image: nginx
+      ports:
+        - containerPort:
+            port: 80
+      env:
+       - name: app_env
+         value: "production"
+
+
+# Shell script - check file Exists
+
+#!/bin/bash
+FILE = "/tmp/pathnex.txt"
+
+if [-f "$FILE"]; then
+   echo "file exists"
+else 
+   echo "file doesn't exists"
+if
+
+
+
+# jenkins Pipeline - NodeJS Build
+
+
+pipeline{
+  agent any
+  tools{
+    nodejs 'NodejS-16'
+ }
+
+ stages{
+  stage('Checkout'){
+   steps{
+      git url: 'https://github.com/kajalbairagi/EKS-Code'
+}
+}
+
+   stage('Install Dependencies'){
+     steps{
+       sh 'npm install'
+ }
+}
+   stage('Run test'){
+     steps{
+      sh 'npm test'
+ }
+}
+
+   stage('Build'){
+     steps{
+       sh 'npm run build'
+ }
+}
+
+}
+
+}
+
+
+# GITLab -CI - NodeJS Build
+
+stages:
+ - install
+ - test
+ - build
+
+node-install
+  stage: install
+  image: node:16
+  script:
+    - git clone https://github.com/kajalbairagi/EKS-Code
+    - cd EKS-Code
+    - npm install
+
+node-test
+   stage: test
+   image: node:16
+   script:
+     - cd EKS-Code
+     - npm test
+
+node-build
+  stage: build
+  image: node:16
+  script:
+    - cd EKS-Code
+    - npm run build
+

@@ -1,0 +1,90 @@
+Day 01 - Basics 
+
+#Ansible Task - Install on pathnex server
+
+- name: Install Nginx on Pathnex server
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Install Nginx
+      yum: 
+       name: nginx
+       state: present
+
+
+#terraform Task - Create EC2
+
+Provide "aws" {
+  region = "ap-south-1"
+}
+
+resource "aws_instance" "Hcl_ec2"{
+   ami = "ami-1234ansbd1234nshd"
+   instance_type = "t3.micro"
+
+   tags{
+     Name = "Hcl_ec2_instance"
+}
+
+}
+
+
+#Kubernetes task - Create Nginx Pod
+
+apiVersion: v1
+kind: Deployment 
+metadata:
+ name: hcl-pod
+ namespace: hcl-prod
+
+spec:
+   containers:
+    - name: web
+      image: nginx:latest
+      ports:
+       - containerPort: 80
+
+
+#Shell script - print date& Hostname
+#!/bin/bash
+echo "Date: $(date)"
+echo "Hostname: $(hostname)"
+
+
+#Jenkins Pipeline - checkout git
+
+pipeline{
+ agent any
+
+ stages{
+   stage('Checkout'){
+     steps{
+        git branch: 'main', url:'https://github.com/kajalbairagi/Aug2026_kajal_pathnex/simple-java-code.git'
+     }
+
+   }
+   stage('List file'){
+     steps{
+      sh 'ls -ls'
+ }
+}
+
+}
+
+}
+
+
+# Gitlab CI - checkout git
+
+stages:
+  - checkout
+
+git-checkout:
+    stage: checkout
+    script:
+       - git clone https://github.com/kajalbairagi/Aug2026_kajal_pathnex/simple-java-code.git
+       - cd simple-java-code.git
+       - ls -la
+
+
