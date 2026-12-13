@@ -1,0 +1,88 @@
+# Day 06 - debug day
+
+# Ansible code
+-name: Install nginx
+ hosts: all
+ become: yes
+ 
+ tasks:
+   - name: Install nginx
+     yum:
+      name: nginx
+      state: present
+
+# Terraform 
+
+resource "aws_instance" "ec2"{
+  ami = "ami-1234abnc1234cbd"
+  instance_type = "t3.micro"
+
+tags {
+  Name = "Pathnex"
+}
+}
+
+
+# Kubernetes 
+
+apiversion: v1
+kind: Pod
+metadata:
+  name: pathnex
+ 
+spec:
+  containers:
+   - name: app
+     image: nginx
+
+# Jenkins pipeline
+
+pipeline{
+  agent any
+  stages{
+   stage('Checkout'){
+     steps{
+       git branch: 'main', url: 'https://github.com/kajalbairagi/Aug2026_kajal_pathnex/java-code'
+}
+}
+
+   stage('Build'){
+     steps{
+      sh '''
+       mvn clean compile || {
+        echo "Compile failed"; exit 1;
+        '''
+}
+ }
+}
+
+   stage('test'){
+     steps{
+      sh '''
+       mvn test || { echo "Tests failed"; exit 1;}
+}
+}
+}
+}
+
+
+Stages:
+  - build
+  - test
+
+build:
+ stage: build
+ image: maven:3.8.1-jdk-17
+ script: 
+  - git clone https://github.com/kajalbairagi/Aug2026_kajal_pathnex/java-code
+  - cd java-code
+  - mvn clean compile || {echo "Compile failed"; exit 1;}
+
+test:
+  stage: test
+  image: maven:3.8.1-jdk-17
+  script:
+    - cd java-code
+    - mvn test || {echo "testa failed"; exit 1;}
+
+
