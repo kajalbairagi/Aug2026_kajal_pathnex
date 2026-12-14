@@ -1,0 +1,108 @@
+Day 07 - speed type
+
+# Ansible - Install nginx
+
+- name: Install nginx
+  hosts: all
+  become: yes
+  
+  tasks:
+    - name: Install nginx
+      yum:
+      image: nginx
+      state: present
+
+
+# Terraform - EC2 resource
+
+provider "aws"{
+   region = "us-west-1"
+}
+
+resource "aws_instance" "pathnex-ec2"{
+    ami = "ami-1234abns1234ban"
+    instance_type = "t3.micro"
+
+ tags{
+
+  Name: prod
+}
+}
+
+
+# kubernetes : deployment 2 relicas
+
+apiversion: v1
+kind: Deployment
+metadata: 
+ name: pathnex-pod
+
+spec:
+ replicas: 2
+ 
+ selector:
+ matchlabels:
+   app: nginx
+  template:
+   metadata:
+    labels:
+     app: nginx
+
+  spec:
+   containers:
+     - name: nginx
+       image: nginx:latest
+         ports:
+           - containerPort: 80
+
+
+#Shell script
+
+#!/bin/bash
+echo "Date: $date"
+echo "Uptime: $uptime"
+
+
+# jenkins pipeline - parameterized
+
+pipeline{
+ agent any
+  parameters{
+   string(name: 'environment', defaultValue: 'dev', description: 'Deployment Environment')
+}
+environment{
+  INSTITUTE_NAME = "Pathnex"
+}
+
+stages{
+  stage('Checkout'){
+    steps{
+      git url: 'https://github.com/kajalbairagi/Aug2026_kajal_pathnex/java-code'
+}
+}
+  stage('Deploy'){
+    steps{
+      sh 'echo "Deploying to $ENVIRONMENT by $INSTITUTE_NAME"'
+}
+}
+
+}
+}
+
+
+
+# GitLab CI - Parameterized via Variables
+
+stages:
+  - deploy
+ 
+variables:
+ INSTITUTE_NAME: "Pathnex"
+ ENVIROnMENT: "dev"
+
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  script:
+   - echo "Deploying to $ENVIRONMENT BY $INSTITUTE_NAME"
