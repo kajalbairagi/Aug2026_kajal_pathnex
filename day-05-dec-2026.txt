@@ -1,0 +1,104 @@
+ # Day 05 - handlers, user-data , resource limits
+
+# Ansible - handler to Restart nginx
+
+- name: manage Nginx
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Update config file
+      copy:
+        src: index.html
+        dest: /usr/share/nginx/html/index.html
+      notify: Restart nginx
+
+   handlers:
+     - name: Restart Nginx
+       service:
+         name: nginx
+         state: restarted
+
+
+# Terraform - EC2 with user data(c6a.12xlarge)
+
+resource "aws_instanec" "pathnex-ec2"{
+    ami = "ami-1234abcd1234absjd"
+    instance_type = "c6a.12xlarge"
+
+  user_data = <<EOF
+ #!/bin/bash
+ yum install -y httpd
+ systemctl start httpd
+EOF
+
+  tags {
+    Name = "pathnex-ec2"
+ }
+}
+
+
+#Kubernetes - Resource limits
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pathnex-pod-limit
+  namespace: pathnex-dev
+
+spec:
+  containers:
+    - name: pathnex-app
+      image: nginx
+      resources:
+         limits:
+           memory: "250Mi"
+           cpu: "500m"
+
+
+
+# Jenkins pipeline - user Environment variables
+
+pipeline{
+
+ agent any
+ 
+ environment{
+    INSTITUTE_NAME = "Pathnex"
+}
+
+  stages{
+    stage('Print'){
+      steps{
+       sh 'echo "Welcome to $INSTITUTE_NAME Devops training"'
+}
+    stage('Build'){
+       steps{
+         sh 'mvn clean package -Dinstitute.name=$INSTITUTE_NAME'
+
+}
+}
+}
+}
+}
+
+
+
+# Gitlab CI - Use environment Variables
+
+Stages:
+  - build
+
+variables:
+  INSTITUTE_NAME: "Pathnex"
+
+build:
+  stage: build
+  image: maven:3.8.1-jdk-17
+  script:
+    - git clone https://github.com/kajalbairagi/Aug2026_kajal_pathnex/java-code
+    - cd java-code
+    - echo "Welcome to $INSTITUTE_NAME devops Training"
+    - mvn clean package -Dinstitute.name= $INSTITUTE_NAME
+
+
